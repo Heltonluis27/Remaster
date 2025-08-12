@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordem de Serviço - Master Suspensões</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* Estilos específicos para esta página */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-conteudo {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 800px;
+            position: relative;
+        }
+        
+        .modal-grande {
+            max-width: 900px;
+        }
+        
+        .fechar-modal {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .form-linha {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .tabela-itens {
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        
+        .btn-adicionar-item {
+            background-color: #3498db;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .total-os {
+            justify-content: flex-end;
+        }
+        
+        .total-os .form-group {
+            max-width: 200px;
+        }
+        
+        .lista-itens-estoque {
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+        
+        .btn-adicionar-selecionados {
+            background-color: #27ae60;
+            color: white;
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+        }
+        
+        .status-os {
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .status-aberto {
+            background-color: #f39c12;
+        }
+        
+        .status-atendimento {
+            background-color: #3498db;
+        }
+        
+        .status-aguardando {
+            background-color: #e74c3c;
+        }
+        
+        .status-concluido {
+            background-color: #2ecc71;
+        }
+        
+        .card-agendado {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="logo-master.png" alt="Logo Master Suspensões" class="logo">
+            <h1>Master Suspensões</h1>
+        </div>
+        
+        <nav class="menu-principal">
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="ordem-servico.html" class="ativo">Ordem de Serviço</a></li>
+                <li><a href="estoque.html">Estoque</a></li>
+                <li><a href="cliente.html">Clientes</a></li>
+                <li><a href="caixa.html">Caixa</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="conteudo">
+            <h2>Ordens de Serviço</h2>
+            
+            <div class="dashboard">
+                <h3>Serviços Agendados - Hoje</h3>
+                <div class="cards-agendados" id="cards-agendados">
+                    <!-- Cards serão gerados via JavaScript -->
+                </div>
+            </div>
+            
+            <div class="controles-os">
+                <button class="btn btn-nova-os" id="btn-nova-os">
+                    <i class="fas fa-plus"></i> Nova Ordem de Serviço
+                </button>
+                <div class="filtros-os">
+                    <select id="filtro-status">
+                        <option value="todos">Todos</option>
+                        <option value="aberto">Abertos</option>
+                        <option value="atendimento">Em Atendimento</option>
+                        <option value="aguardando">Aguardando Peças</option>
+                    </select>
+                    <input type="date" id="filtro-data">
+                    <button class="btn btn-filtrar" id="btn-filtrar">Filtrar</button>
+                </div>
+            </div>
+            
+            <div class="lista-os">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nº OS</th>
+                            <th>Cliente</th>
+                            <th>Veículo</th>
+                            <th>Serviço</th>
+                            <th>Itens</th>
+                            <th>Status</th>
+                            <th>Data</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-os">
+                        <!-- Ordens serão carregadas via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Modal para nova OS -->
+        <div id="modal-nova-os" class="modal">
+            <div class="modal-conteudo modal-grande">
+                <span class="fechar-modal" id="fechar-modal-nova">&times;</span>
+                <h3 id="titulo-modal">Nova Ordem de Serviço</h3>
+                <form id="form-os">
+                    <input type="hidden" id="os-id">
+                    <div class="form-linha">
+                        <div class="form-group">
+                            <label for="os-cliente">Cliente:</label>
+                            <select id="os-cliente" required>
+                                <option value="">Selecione um cliente</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="os-veiculo">Veículo:</label>
+                            <input type="text" id="os-veiculo" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-linha">
+                        <div class="form-group">
+                            <label for="os-placa">Placa:</label>
+                            <input type="text" id="os-placa" placeholder="AAA-0A00">
+                        </div>
+                        <div class="form-group">
+                            <label for="os-data">Data:</label>
+                            <input type="date" id="os-data" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="os-servico">Serviço:</label>
+                        <textarea id="os-servico" rows="3" required></textarea>
+                    </div>
+                    
+                    <h4>Itens Utilizados</h4>
+                    <div class="tabela-itens">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Posição</th>
+                                    <th>Quantidade</th>
+                                    <th>Preço Unit.</th>
+                                    <th>Total</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itens-os">
+                            </tbody>
+                        </table>
+                        <button type="button" class="btn btn-adicionar-item" id="btn-adicionar-item">
+                            <i class="fas fa-plus"></i> Adicionar Item
+                        </button>
+                    </div>
+                    
+                    <div class="form-linha total-os">
+                        <div class="form-group">
+                            <label for="os-valor">Valor Total:</label>
+                            <input type="text" id="os-valor" readonly value="R$ 0,00">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-salvar">Salvar Ordem de Serviço</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Modal para seleção de itens do estoque -->
+        <div id="modal-itens" class="modal">
+            <div class="modal-conteudo modal-grande">
+                <span class="fechar-modal" id="fechar-modal-itens">&times;</span>
+                <h3>Selecionar Itens do Estoque</h3>
+                <div class="filtros-itens">
+                    <input type="text" id="pesquisa-item" placeholder="Pesquisar item...">
+                    <button class="btn btn-filtrar" id="btn-filtrar-itens">Filtrar</button>
+                </div>
+                <div class="lista-itens-estoque">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Selecionar</th>
+                                <th>Item</th>
+                                <th>Posição</th>
+                                <th>Disponível</th>
+                                <th>Preço Unit.</th>
+                                <th>Quantidade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela-itens">
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-adicionar-selecionados" id="btn-adicionar-itens">
+                    Adicionar Itens Selecionados
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2023 Master Suspensões - Todos os direitos reservados</p>
+    </footer>
+
+    <script src="scripts-os.js"></script>
+</body>
+</html>

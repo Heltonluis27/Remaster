@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caixa - Master Suspensões</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* Estilos específicos para esta página */
+        .resumo-caixa {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .card-saldo {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 250px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .valor-saldo {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .positivo {
+            color: #2ecc71;
+        }
+        
+        .negativo {
+            color: #e74c3c;
+        }
+        
+        .controles-caixa {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filtros-caixa {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-novo-lancamento {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .entrada {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        
+        .saida {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-conteudo {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 600px;
+            position: relative;
+        }
+        
+        .fechar-modal {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .form-linha {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .tipo-lancamento {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .tipo-lancamento label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .resumo-caixa {
+                flex-direction: column;
+            }
+            
+            .card-saldo {
+                width: 100%;
+            }
+            
+            .controles-caixa {
+                flex-direction: column;
+            }
+            
+            .filtros-caixa {
+                flex-direction: column;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="logo-master.png" alt="Logo Master Suspensões" class="logo">
+            <h1>Master Suspensões</h1>
+        </div>
+        
+        <nav class="menu-principal">
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="ordem-servico.html">Ordem de Serviço</a></li>
+                <li><a href="estoque.html">Estoque</a></li>
+                <li><a href="cliente.html">Clientes</a></li>
+                <li><a href="caixa.html" class="ativo">Caixa</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="conteudo">
+            <h2>Controle de Caixa</h2>
+            
+            <div class="resumo-caixa">
+                <div class="card-saldo">
+                    <h3>Saldo Atual</h3>
+                    <div class="valor-saldo positivo" id="saldo-atual">R$ 0,00</div>
+                    <p>Atualizado em: <span id="data-atualizacao">--/--/----</span></p>
+                </div>
+                
+                <div class="card-saldo">
+                    <h3>Entradas (Mês)</h3>
+                    <div class="valor-saldo positivo" id="entradas-mes">R$ 0,00</div>
+                    <p>Período: <span id="periodo-mes">--/--/---- a --/--/----</span></p>
+                </div>
+                
+                <div class="card-saldo">
+                    <h3>Saídas (Mês)</h3>
+                    <div class="valor-saldo negativo" id="saidas-mes">R$ 0,00</div>
+                    <p>Período: <span id="periodo-mes-saidas">--/--/---- a --/--/----</span></p>
+                </div>
+            </div>
+            
+            <div class="controles-caixa">
+                <div class="filtros-caixa">
+                    <input type="date" id="filtro-data-inicio">
+                    <input type="date" id="filtro-data-fim">
+                    <select id="filtro-tipo">
+                        <option value="todos">Todos</option>
+                        <option value="entrada">Entradas</option>
+                        <option value="saida">Saídas</option>
+                        <option value="os">Ordens de Serviço</option>
+                    </select>
+                    <button class="btn btn-filtrar" id="btn-filtrar-caixa">Filtrar</button>
+                </div>
+                
+                <button class="btn btn-novo-lancamento" id="btn-novo-lancamento">
+                    <i class="fas fa-plus"></i> Novo Lançamento
+                </button>
+            </div>
+            
+            <div class="tabela-movimentacoes">
+                <table class="tabela-dados">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                            <th>Forma Pagamento</th>
+                            <th>OS Relacionada</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-caixa">
+                        <!-- Dados serão carregados via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Modal para novo lançamento -->
+        <div id="modal-lancamento" class="modal">
+            <div class="modal-conteudo">
+                <span class="fechar-modal" id="fechar-modal-lancamento">&times;</span>
+                <h3 id="titulo-modal-lancamento">Novo Lançamento</h3>
+                <form id="form-lancamento">
+                    <input type="hidden" id="lancamento-id">
+                    
+                    <div class="tipo-lancamento">
+                        <label>
+                            <input type="radio" name="tipo" value="entrada" checked> Entrada
+                        </label>
+                        <label>
+                            <input type="radio" name="tipo" value="saida"> Saída
+                        </label>
+                    </div>
+                    
+                    <div class="form-linha">
+                        <div class="form-group">
+                            <label for="lancamento-data">Data:</label>
+                            <input type="date" id="lancamento-data" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lancamento-valor">Valor (R$):</label>
+                            <input type="number" id="lancamento-valor" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lancamento-descricao">Descrição:</label>
+                        <input type="text" id="lancamento-descricao" required>
+                    </div>
+                    
+                    <div class="form-linha">
+                        <div class="form-group">
+                            <label for="lancamento-forma-pagamento">Forma de Pagamento:</label>
+                            <select id="lancamento-forma-pagamento" required>
+                                <option value="dinheiro">Dinheiro</option>
+                                <option value="cartao_credito">Cartão de Crédito</option>
+                                <option value="cartao_debito">Cartão de Débito</option>
+                                <option value="pix">PIX</option>
+                                <option value="transferencia">Transferência Bancária</option>
+                                <option value="outro">Outro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="lancamento-os">OS Relacionada:</label>
+                            <select id="lancamento-os">
+                                <option value="">Nenhuma</option>
+                                <!-- Opções serão preenchidas via JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lancamento-observacoes">Observações:</label>
+                        <textarea id="lancamento-observacoes" rows="3"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-salvar">Salvar Lançamento</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2023 Master Suspensões - Todos os direitos reservados</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const btnNovoLancamento = document.getElementById('btn-novo-lancamento');
+            const modalLancamento = document.getElementById('modal-lancamento');
+            const fecharModalLancamento = document.getElementById('fechar-modal-lancamento');
+            const formLancamento = document.getElementById('form-lancamento');
+            const tabelaCaixa = document.getElementById('corpo-tabela-caixa');
+            const saldoAtualElement = document.getElementById('saldo-atual');
+            const entradasMesElement = document.getElementById('entradas-mes');
+            const saidasMesElement = document.getElementById('saidas-mes');
+            
+            // Variáveis globais
+            let movimentacoes = [];
+            let saldoAtual = 0;
+            let totalEntradasMes = 0;
+            let totalSaidasMes = 0;
+            
+            // Inicialização
+            carregarMovimentacoes();
+            atualizarDatasPeriodo();
+            
+            // Event Listeners
+            btnNovoLancamento.addEventListener('click', abrirModalLancamento);
+            fecharModalLancamento.addEventListener('click', fecharModalLancamento);
+            formLancamento.addEventListener('submit', salvarLancamento);
+            document.getElementById('btn-filtrar-caixa').addEventListener('click', filtrarMovimentacoes);
+            
+            // Funções
+            function abrirModalLancamento() {
+                document.getElementById('titulo-modal-lancamento').textContent = 'Novo Lançamento';
+                document.getElementById('lancamento-id').value = '';
+                formLancamento.reset();
+                carregarOrdensServico();
+                modalLancamento.style.display = 'block';
+            }
+            
+            function fecharModalLancamento() {
+                modalLancamento.style.display = 'none';
+            }
+            
+            function carregarMovimentacoes() {
+                // Simulação - na prática, você buscaria de um banco de dados ou API
+                movimentacoes = [
+                    {
+                        id: 1,
+                        data: new Date().toISOString().split('T')[0],
+                        descricao: 'Pagamento OS #123',
+                        tipo: 'entrada',
+                        valor: 450.00,
+                        formaPagamento: 'pix',
+                        osRelacionada: 123,
+                        observacoes: 'Pagamento completo'
+                    },
+                    {
+                        id: 2,
+                        data: new Date(new Date().setDate(new Date().getDate() - 1)).toISOString().split('T')[0],
+                        descricao: 'Compra de peças',
+                        tipo: 'saida',
+                        valor: 320.50,
+                        formaPagamento: 'transferencia',
+                        osRelacionada: null,
+                        observacoes: 'Peças para estoque'
+                    }
+                ];
+                
+                atualizarTabelaCaixa();
+                calcularTotais();
+            }
+            
+            function atualizarTabelaCaixa() {
+                tabelaCaixa.innerHTML = '';
+                
+                movimentacoes.forEach(mov => {
+                    const tr = document.createElement('tr');
+                    
+                    // Formata a data para exibição
+                    const dataFormatada = formatarData(mov.data);
+                    
+                    // Determina a classe CSS baseada no tipo
+                    const classeValor = mov.tipo === 'entrada' ? 'entrada' : 'saida';
+                    
+                    // Formata o valor para exibição
+                    const valorFormatado = formatarMoeda(mov.valor);
+                    
+                    // Verifica se há OS relacionada
+                    const osRelacionada = mov.osRelacionada ? `OS #${mov.osRelacionada}` : '--';
+                    
+                    tr.innerHTML = `
+                        <td>${dataFormatada}</td>
+                        <td>${mov.descricao}</td>
+                        <td>${mov.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
+                        <td class="${classeValor}">${valorFormatado}</td>
+                        <td>${formatarFormaPagamento(mov.formaPagamento)}</td>
+                        <td>${osRelacionada}</td>
+                        <td>
+                            <button class="btn-editar" data-id="${mov.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn-excluir" data-id="${mov.id}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    
+                    tabelaCaixa.appendChild(tr);
+                });
+                
+                // Adiciona event listeners para os botões de editar e excluir
+                document.querySelectorAll('.btn-editar').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        editarLancamento(parseInt(this.getAttribute('data-id')));
+                    });
+                });
+                
+                document.querySelectorAll('.btn-excluir').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        excluirLancamento(parseInt(this.getAttribute('data-id')));
+                    });
+                });
+            }
+            
+            function calcularTotais() {
+                // Calcula saldo atual
+                saldoAtual = movimentacoes.reduce((total, mov) => {
+                    return mov.tipo === 'entrada' ? total + mov.valor : total - mov.valor;
+                }, 0);
+                
+                // Obtém o mês atual
+                const hoje = new Date();
+                const mesAtual = hoje.getMonth() + 1;
+                const anoAtual = hoje.getFullYear();
+                
+                // Filtra movimentações do mês atual
+                const movimentacoesMes = movimentacoes.filter(mov => {
+                    const dataMov = new Date(mov.data);
+                    return dataMov.getMonth() + 1 === mesAtual && dataMov.getFullYear() === anoAtual;
+                });
+                
+                // Calcula entradas e saídas do mês
+                totalEntradasMes = movimentacoesMes
+                    .filter(mov => mov.tipo === 'entrada')
+                    .reduce((total, mov) => total + mov.valor, 0);
+                    
+                totalSaidasMes = movimentacoesMes
+                    .filter(mov => mov.tipo === 'saida')
+                    .reduce((total, mov) => total + mov.valor, 0);
+                
+                // Atualiza a exibição
+                saldoAtualElement.textContent = formatarMoeda(saldoAtual);
+                saldoAtualElement.className = saldoAtual >= 0 ? 'valor-saldo positivo' : 'valor-saldo negativo';
+                
+                entradasMesElement.textContent = formatarMoeda(totalEntradasMes);
+                saidasMesElement.textContent = formatarMoeda(totalSaidasMes);
+                
+                // Atualiza data de atualização
+                document.getElementById('data-atualizacao').textContent = formatarData(hoje.toISOString().split('T')[0]);
+            }
+            
+            function salvarLancamento(e) {
+                e.preventDefault();
+                
+                const id = document.getElementById('lancamento-id').value;
+                const tipo = document.querySelector('input[name="tipo"]:checked').value;
+                const data = document.getElementById('lancamento-data').value;
+                const descricao = document.getElementById('lancamento-descricao').value;
+                const valor = parseFloat(document.getElementById('lancamento-valor').value);
+                const formaPagamento = document.getElementById('lancamento-forma-pagamento').value;
+                const osRelacionada = document.getElementById('lancamento-os').value || null;
+                const observacoes = document.getElementById('lancamento-observacoes').value;
+                
+                const novoLancamento = {
+                    id: id ? parseInt(id) : movimentacoes.length > 0 ? Math.max(...movimentacoes.map(m => m.id)) + 1 : 1,
+                    data,
+                    descricao,
+                    tipo,
+                    valor,
+                    formaPagamento,
+                    osRelacionada: osRelacionada ? parseInt(osRelacionada) : null,
+                    observacoes
+                };
+                
+                if (id) {
+                    // Edição
+                    const index = movimentacoes.findIndex(m => m.id === parseInt(id));
+                    if (index !== -1) {
+                        movimentacoes[index] = novoLancamento;
+                    }
+                } else {
+                    // Novo
+                    movimentacoes.push(novoLancamento);
+                }
+                
+                atualizarTabelaCaixa();
+                calcularTotais();
+                fecharModalLancamento();
+            }
+            
+            function editarLancamento(id) {
+                const lancamento = movimentacoes.find(m => m.id === id);
+                if (!lancamento) return;
+                
+                document.getElementById('titulo-modal-lancamento').textContent = 'Editar Lançamento';
+                document.getElementById('lancamento-id').value = lancamento.id;
+                document.querySelector(`input[name="tipo"][value="${lancamento.tipo}"]`).checked = true;
+                document.getElementById('lancamento-data').value = lancamento.data;
+                document.getElementById('lancamento-descricao').value = lancamento.descricao;
+                document.getElementById('lancamento-valor').value = lancamento.valor;
+                document.getElementById('lancamento-forma-pagamento').value = lancamento.formaPagamento;
+                document.getElementById('lancamento-observacoes').value = lancamento.observacoes || '';
+                
+                // Carrega as OS e seleciona a relacionada
+                carregarOrdensServico().then(() => {
+                    if (lancamento.osRelacionada) {
+                        document.getElementById('lancamento-os').value = lancamento.osRelacionada;
+                    }
+                    modalLancamento.style.display = 'block';
+                });
+            }
+            
+            function excluirLancamento(id) {
+                if (confirm('Tem certeza que deseja excluir este lançamento?')) {
+                    movimentacoes = movimentacoes.filter(m => m.id !== id);
+                    atualizarTabelaCaixa();
+                    calcularTotais();
+                }
+            }
+            
+            function filtrarMovimentacoes() {
+                const dataInicio = document.getElementById('filtro-data-inicio').value;
+                const dataFim = document.getElementById('filtro-data-fim').value;
+                const tipo = document.getElementById('filtro-tipo').value;
+                
+                let movimentacoesFiltradas = [...movimentacoes];
+                
+                // Filtro por data
+                if (dataInicio) {
+                    movimentacoesFiltradas = movimentacoesFiltradas.filter(m => m.data >= dataInicio);
+                }
+                
+                if (dataFim) {
+                    movimentacoesFiltradas = movimentacoesFiltradas.filter(m => m.data <= dataFim);
+                }
+                
+                // Filtro por tipo
+                if (tipo !== 'todos') {
+                    if (tipo === 'os') {
+                        movimentacoesFiltradas = movimentacoesFiltradas.filter(m => m.osRelacionada !== null);
+                    } else {
+                        movimentacoesFiltradas = movimentacoesFiltradas.filter(m => m.tipo === tipo);
+                    }
+                }
+                
+                // Atualiza a tabela com os filtros aplicados
+                tabelaCaixa.innerHTML = '';
+                
+                movimentacoesFiltradas.forEach(mov => {
+                    const tr = document.createElement('tr');
+                    
+                    const dataFormatada = formatarData(mov.data);
+                    const classeValor = mov.tipo === 'entrada' ? 'entrada' : 'saida';
+                    const valorFormatado = formatarMoeda(mov.valor);
+                    const osRelacionada = mov.osRelacionada ? `OS #${mov.osRelacionada}` : '--';
+                    
+                    tr.innerHTML = `
+                        <td>${dataFormatada}</td>
+                        <td>${mov.descricao}</td>
+                        <td>${mov.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
+                        <td class="${classeValor}">${valorFormatado}</td>
+                        <td>${formatarFormaPagamento(mov.formaPagamento)}</td>
+                        <td>${osRelacionada}</td>
+                        <td>
+                            <button class="btn-editar" data-id="${mov.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn-excluir" data-id="${mov.id}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    
+                    tabelaCaixa.appendChild(tr);
+                });
+            }
+            
+            function carregarOrdensServico() {
+                // Simulação - na prática, você buscaria de um banco de dados ou API
+                const ordensServico = [
+                    { id: 123, descricao: 'Troca de amortecedores - Fiat Uno' },
+                    { id: 120, descricao: 'Revisão suspensão - VW Gol' }
+                ];
+                
+                const selectOS = document.getElementById('lancamento-os');
+                
+                // Limpa opções, mantendo apenas a primeira (Nenhuma)
+                while (selectOS.options.length > 1) {
+                    selectOS.remove(1);
+                }
+                
+                // Adiciona as OS disponíveis
+                ordensServico.forEach(os => {
+                    const option = document.createElement('option');
+                    option.value = os.id;
+                    option.textContent = `OS #${os.id} - ${os.descricao}`;
+                    selectOS.appendChild(option);
+                });
+                
+                return Promise.resolve();
+            }
+            
+            function atualizarDatasPeriodo() {
+                const hoje = new Date();
+                const primeiroDiaMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+                const ultimoDiaMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+                
+                document.getElementById('periodo-mes').textContent = 
+                    `${formatarData(primeiroDiaMes.toISOString().split('T')[0])} a ${formatarData(ultimoDiaMes.toISOString().split('T')[0])}`;
+            }
+            
+            // Funções auxiliares
+            function formatarData(dataStr) {
+                const data = new Date(dataStr);
+                return data.toLocaleDateString('pt-BR');
+            }
+            
+            function formatarMoeda(valor) {
+                return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+            
+            function formatarFormaPagamento(forma) {
+                const formas = {
+                    'dinheiro': 'Dinheiro',
+                    'cartao_credito': 'Cartão Crédito',
+                    'cartao_debito': 'Cartão Débito',
+                    'pix': 'PIX',
+                    'transferencia': 'Transferência',
+                    'outro': 'Outro'
+                };
+                return formas[forma] || forma;
+            }
+            
+            // Fechar modal ao clicar fora dele
+            window.addEventListener('click', function(event) {
+                if (event.target === modalLancamento) {
+                    fecharModalLancamento();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

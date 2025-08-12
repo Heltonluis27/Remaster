@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque - Master Suspensões</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="logo-master.png" alt="Logo Master Suspensões" class="logo">
+            <h1>Master Suspensões</h1>
+        </div>
+        
+        <nav class="menu-principal">
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="ordem-servico.html">Ordem de Serviço</a></li>
+                <li><a href="estoque.html" class="ativo">Estoque</a></li>
+                <li><a href="cliente.html">Clientes</a></li>
+                <li><a href="caixa.html">Caixa</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="conteudo">
+            <h2>Gerenciamento de Estoque</h2>
+            
+            <div class="acoes-estoque">
+                <button class="btn btn-adicionar" onclick="abrirModalItem()">
+                    <i class="fas fa-plus"></i> Adicionar Item
+                </button>
+                <div class="filtros-estoque">
+                    <select id="filtro-posicao">
+                        <option value="">Todas as Posições</option>
+                        <option value="Dianteiro">Dianteiro</option>
+                        <option value="Traseiro">Traseiro</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                    <input type="text" id="pesquisa-estoque" placeholder="Pesquisar por veículo...">
+                    <button class="btn btn-filtrar" onclick="filtrarEstoque()">Filtrar</button>
+                </div>
+            </div>
+            
+            <div class="tabela-estoque">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Quantidade</th>
+                            <th>Veículo</th>
+                            <th>Posição</th>
+                            <th>Preço (R$)</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela">
+                        <!-- Itens serão carregados via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Modal para adicionar/editar itens -->
+        <div id="modal-item" class="modal">
+            <div class="modal-conteudo">
+                <span class="fechar-modal" onclick="fecharModal()">&times;</span>
+                <h3 id="titulo-modal">Adicionar Novo Item</h3>
+                <form id="form-item">
+                    <input type="hidden" id="item-id">
+                    <div class="form-group">
+                        <label for="item-veiculo">Veículo:</label>
+                        <input type="text" id="item-veiculo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-posicao">Posição:</label>
+                        <select id="item-posicao" required>
+                            <option value="Dianteiro">Dianteiro</option>
+                            <option value="Traseiro">Traseiro</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-quantidade">Quantidade:</label>
+                        <input type="number" id="item-quantidade" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-preco">Preço (R$):</label>
+                        <input type="number" id="item-preco" min="0" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn btn-salvar">Salvar Item</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 Master Suspensões - Todos os direitos reservados</p>
+    </footer>
+
+    <script src="scripts-estoque.js"></script>
+</body>
+</html>

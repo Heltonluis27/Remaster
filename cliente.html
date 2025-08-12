@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes - Master Suspensões</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="logo-master.png" alt="Logo Master Suspensões" class="logo">
+            <h1>Master Suspensões</h1>
+        </div>
+        
+        <nav class="menu-principal">
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="ordem-servico.html">Ordem de Serviço</a></li>
+                <li><a href="estoque.html">Estoque</a></li>
+                <li><a href="cliente.html" class="ativo">Clientes</a></li>
+                <li><a href="caixa.html">Caixa</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="conteudo">
+            <h2>Gerenciamento de Clientes</h2>
+            
+            <div class="acoes-clientes">
+                <button class="btn btn-cadastrar" onclick="abrirModalCadastro()">+ Cadastrar Cliente</button>
+                <div class="pesquisa-container">
+                    <input type="text" id="pesquisa-cliente" placeholder="Pesquisar cliente...">
+                    <button class="btn btn-pesquisar">Pesquisar</button>
+                </div>
+            </div>
+            
+            <div class="lista-clientes">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Nome</th>
+                            <th>Telefone</th>
+                            <th>WhatsApp</th>
+                            <th>Veículo</th>
+                            <th>Última Visita</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status status-verde"></span></td>
+                            <td>João Silva</td>
+                            <td>(11) 9999-9999</td>
+                            <td>(11) 99999-9999</td>
+                            <td>Chevrolet Onix 2020</td>
+                            <td>15/03/2023</td>
+                            <td>
+                                <button class="btn btn-editar">Editar</button>
+                                <button class="btn btn-whatsapp" onclick="enviarWhatsApp('(11) 99999-9999')">
+                                    <i class="fab fa-whatsapp"></i> WhatsApp
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="status status-amarelo"></span></td>
+                            <td>Maria Oliveira</td>
+                            <td>(11) 9888-8888</td>
+                            <td>(11) 98888-8888</td>
+                            <td>Ford Ka 2018</td>
+                            <td>10/03/2023</td>
+                            <td>
+                                <button class="btn btn-editar">Editar</button>
+                                <button class="btn btn-whatsapp" onclick="enviarWhatsApp('(11) 98888-8888')">
+                                    <i class="fab fa-whatsapp"></i> WhatsApp
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="status status-vermelho"></span></td>
+                            <td>Carlos Souza</td>
+                            <td>(11) 9777-7777</td>
+                            <td>(11) 97777-7777</td>
+                            <td>Volkswagen Gol 2019</td>
+                            <td>05/03/2023</td>
+                            <td>
+                                <button class="btn btn-editar">Editar</button>
+                                <button class="btn btn-whatsapp" onclick="enviarWhatsApp('(11) 97777-7777')">
+                                    <i class="fab fa-whatsapp"></i> WhatsApp
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Modal de Cadastro -->
+        <div id="modal-cadastro" class="modal">
+            <div class="modal-conteudo">
+                <span class="fechar-modal" onclick="fecharModal()">&times;</span>
+                <h3>Cadastrar Novo Cliente</h3>
+                <form id="form-cliente">
+                    <div class="form-group">
+                        <label for="nome">Nome Completo:</label>
+                        <input type="text" id="nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefone">Telefone:</label>
+                        <input type="tel" id="telefone" placeholder="(00) 0000-0000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="whatsapp">WhatsApp:</label>
+                        <input type="tel" id="whatsapp" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label for="veiculo">Veículo:</label>
+                        <input type="text" id="veiculo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="placa">Placa:</label>
+                        <input type="text" id="placa" placeholder="AAA-0A00">
+                    </div>
+                    <button type="submit" class="btn btn-salvar">Salvar Cliente</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 Master Suspensões - Todos os direitos reservados</p>
+    </footer>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
